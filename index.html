@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hairclips.atita — Catálogo Virtual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-[#FFFDFB] text-[#3E2723] font-['Inter']">
+  <div class="bg-[#7E5649] text-white text-xs font-semibold text-center py-2 px-4">
+    ✨ Accesorios, Importados, Maquillaje &amp; Cuidado Capilar • Envíos nacionales desde $12.000 COP
+  </div>
+  <header class="sticky top-0 z-30 bg-[#FFFDFB]/95 backdrop-blur border-b border-[#F3D5DF] px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <img src="https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/logo.png" alt="Logo" onerror="this.style.display='none'" class="w-10 h-10 rounded-full object-cover border border-[#F8BBD0]" />
+        <span class="font-['Fraunces'] font-bold text-xl text-[#7E5649]">hairclips.atita</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://www.instagram.com/hairclips.atita/" target="_blank" class="px-3 py-1.5 rounded-full bg-[#FDF6F8] border border-[#F3D5DF] text-xs font-bold">📸 @hairclips.atita</a>
+        <button onclick="toggleCart(true)" class="px-4 py-1.5 rounded-full bg-[#7E5649] text-white text-xs font-bold">🛍️ Tu Bolsa (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-black/40 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex justify-between items-center pb-3 border-b">
+          <h3 class="font-['Fraunces'] font-bold text-lg">🛍️ Tu Bolsa</h3>
+          <button onclick="toggleCart(false)" class="font-bold px-2">✕</button>
+        </div>
+        <div id="cartList" class="py-4 space-y-2 max-h-[55vh] overflow-y-auto"></div>
+      </div>
+      <div class="border-t pt-3 space-y-2">
+        <div class="flex justify-between font-bold"><span>Subtotal:</span><span id="cartTotal">$0 COP</span></div>
+        <div class="text-xs bg-[#FCE4EC] p-2 rounded-lg font-semibold">⚠️ Falta cotizar el costo del envío según ciudad de destino.</div>
+        <button onclick="sendWhatsApp()" class="w-full py-3 rounded-xl bg-[#25D366] text-white font-bold text-sm">Enviar pedido por WhatsApp</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const PRODUCTS = [
+  {
+    "id": "gloss-kiko",
+    "name": "Gloss KIKO Milano",
+    "category": "Importados",
+    "sub": "KIKO Milano",
+    "price": 75000,
+    "available": true,
+    "variants": [
+      "Tono Clásico Brillante",
+      "Tono Rosado"
+    ],
+    "img": "https://i.pinimg.com/736x/49/d9/8a/49d98a4470762ba331133f84755bb7a7.jpg",
+    "desc": "Gloss importado KIKO Milano efecto 3D con brillo luminoso y textura suave no pegajosa."
+  },
+  {
+    "id": "jorge-curioso",
+    "name": "Peluche de Jorge el Curioso",
+    "category": "Importados",
+    "sub": "Peluches",
+    "price": 38000,
+    "available": true,
+    "variants": [
+      "Tamaño estándar (individual)"
+    ],
+    "img": "https://i.pinimg.com/736x/b7/b3/66/b7b3661a0e0cd52e9df7b0060692ed8b.jpg",
+    "desc": "Tierno peluche suave de Jorge el Curioso ideal para regalar o coleccionar."
+  },
+  {
+    "id": "gorritos-satin",
+    "name": "Gorritos doble faz satín",
+    "category": "Scrunchies",
+    "sub": "Satín",
+    "price": 15000,
+    "available": true,
+    "variants": [
+      "Rosa Pastel / Lila",
+      "Champán / Palo de Rosa",
+      "Vinotinto / Negro"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/1.jpeg",
+    "desc": "Gorritos doble faz en satín suave para proteger el cabello del frizz mientras duermes."
+  },
+  {
+    "id": "scrunchies-grandes",
+    "name": "Scrunchies grandes",
+    "category": "Scrunchies",
+    "sub": "Satín",
+    "price": 7000,
+    "available": true,
+    "variants": [
+      "Rosa Pastel",
+      "Lila",
+      "Azul Cielo",
+      "Fucsia",
+      "Negro",
+      "Palo de Rosa"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/2.jpeg",
+    "desc": "Scrunchies grandes en satín suave que no quiebran ni marcan el cabello."
+  },
+  {
+    "id": "scrunchies-medianas",
+    "name": "Scrunchies medianas",
+    "category": "Scrunchies",
+    "sub": "Satín",
+    "price": 5000,
+    "available": true,
+    "variants": [
+      "Vinotinto",
+      "Champán",
+      "Lila Suave",
+      "Azul Hielo",
+      "Negro"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/3.jpeg",
+    "desc": "Scrunchies medianas en satín con excelente agarre y brillo delicado."
+  },
+  {
+    "id": "shampoo-graso-ch",
+    "name": "Shampoo Cabello Graso Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 45900,
+    "available": true,
+    "variants": [
+      "Presentación Original"
+    ],
+    "img": "https://luegopagocdn.azureedge.net/content-process/products-images/prod/2023/33c462b0-351c-4f07-89dc-4f53a743d1e5.webp",
+    "desc": "Controla el exceso de grasa en la raíz manteniendo frescura y limpieza equilibrada."
+  },
+  {
+    "id": "shampoo-miel-ch",
+    "name": "Shampoo de miel Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 45900,
+    "available": true,
+    "variants": [
+      "Presentación Original"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit_Brillo_intenso.jpg?v=1769447304&width=1080",
+    "desc": "Shampoo de miel Click Hair para nutrición intensa y brillo natural."
+  },
+  {
+    "id": "acond-4en1-ch",
+    "name": "Acondicionador 4 en 1 Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 44900,
+    "available": true,
+    "variants": [
+      "Presentación Original"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit_Antifrizz_y_antiesponge.jpg?v=1769448745&width=1800",
+    "desc": "Tratamiento acondicionador multifunción 4 en 1 Click Hair."
+  },
+  {
+    "id": "suero-5en1-ch",
+    "name": "Suero reconstructor 5 en 1 Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 39900,
+    "available": true,
+    "variants": [
+      "Presentación Original"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit_sos_reparacion_-_2.png?v=1782434674&width=1080",
+    "desc": "Suero reconstructor intensivo 5 en 1 Click Hair para puntas y fibra capilar."
+  },
+  {
+    "id": "acond-miel-ch",
+    "name": "Acondicionador de miel Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 44900,
+    "available": true,
+    "variants": [
+      "Presentación Original"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit_Brillo_intenso.jpg?v=1769447304&width=1080",
+    "desc": "Suavidad, desenredo y nutrición profunda con miel Click Hair."
+  },
+  {
+    "id": "termo-leche-miel-ch",
+    "name": "Termoprotector de leche y miel Bifásico Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 50000,
+    "available": true,
+    "variants": [
+      "Bifásico"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit_Antifrizz_y_antiesponge.jpg?v=1769448745&width=1800",
+    "desc": "Protección térmica bifásica de leche y miel contra planchas y secadores."
+  },
+  {
+    "id": "kit-proteinas-ch",
+    "name": "Kit Mascarilla y Booster de Proteínas Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 60000,
+    "available": true,
+    "variants": [
+      "Kit Completo"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit_sos_reparacion_-_2.png?v=1782434674&width=1080",
+    "desc": "Dúo fortalecedor de mascarilla y booster de proteínas Click Hair."
+  },
+  {
+    "id": "acond-leche-300-ch",
+    "name": "Acondicionador de Leche y Proteínas 300ml Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 53000,
+    "available": true,
+    "variants": [
+      "300ml"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit-Aji.jpg?v=1782856780&width=1080",
+    "desc": "Acondicionador de 300ml formulado con leche y proteínas Click Hair."
+  },
+  {
+    "id": "shampoo-leche-ch",
+    "name": "Shampoo de Leche & Proteínas de Click Hair",
+    "category": "Click Hair",
+    "sub": "Click Hair & Click Body",
+    "price": 53000,
+    "available": true,
+    "variants": [
+      "Presentación Original"
+    ],
+    "img": "https://clickhair.com.co/cdn/shop/files/Kit-Aji.jpg?v=1782856780&width=1080",
+    "desc": "Limpieza nutritiva y fortalecedora con leche y proteínas Click Hair."
+  },
+  {
+    "id": "fig-mariposas",
+    "name": "Pinzas Mariposas",
+    "category": "Accesorios Capilares",
+    "sub": "Figuritas de Acrílico",
+    "price": 12000,
+    "available": true,
+    "variants": [
+      "Azul & Lila",
+      "Verde Agua & Celeste",
+      "Multicolor Pastel",
+      "Floral Translúcido"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/4.jpeg",
+    "desc": "Pinzas mariposa en tonos pastel translúcidos para peinados románticos."
+  },
+  {
+    "id": "fig-abejita",
+    "name": "Pinza Abejita Grande",
+    "category": "Accesorios Capilares",
+    "sub": "Figuritas de Acrílico",
+    "price": 14000,
+    "available": true,
+    "variants": [
+      "Abejita Clásica Nacarada",
+      "Edición Miel Pastel"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/5.jpeg",
+    "desc": "Pinza grande de abejita con detalles nacarados y excelente agarre."
+  },
+  {
+    "id": "cepillo-bambu",
+    "name": "Cepillo de bambú grande",
+    "category": "Cepillos y Otros",
+    "sub": "Cepillos",
+    "price": 16000,
+    "available": true,
+    "variants": [
+      "Natural"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/6.jpeg",
+    "desc": "Cepillo de cerdas de bambú que reduce el frizz y brinda un masaje suave."
+  },
+  {
+    "id": "dupe-blush",
+    "name": "Rubor Líquido Dupe Soft Pinch",
+    "category": "Dupes de Maquillaje",
+    "sub": "Rostro",
+    "price": 18000,
+    "available": true,
+    "variants": [
+      "Rosa Bebé",
+      "Durazno Suave",
+      "Malva"
+    ],
+    "img": "https://raw.githubusercontent.com/lauravalenzuela31/fotos.at/main/1.jpeg",
+    "desc": "Rubor líquido de alta pigmentación y acabado natural difuminable."
+  }
+];
+    let cart = [];
+    const fmt = n => '$' + (Number(n)||0).toLocaleString('es-CO') + ' COP';
+    function render() {
+      document.getElementById('catalogGrid').innerHTML = PRODUCTS.map(p => {
+        const ok = p.available !== false;
+        const vars = Array.isArray(p.variants) && p.variants.length ? p.variants : ['Único'];
+        return `<div class="bg-white border border-[#F3D5DF] rounded-2xl p-3.5 flex flex-col justify-between ${!ok?'opacity-65':''}">
+          <div>
+            <div class="relative aspect-square rounded-xl overflow-hidden bg-[#FDF6F8]">
+              <img src="${p.img}" class="w-full h-full object-cover" />
+              ${!ok ? '<span class="absolute top-2 left-2 bg-[#4E342E] text-white text-xs font-bold px-2.5 py-0.5 rounded-full">Agotado</span>' : ''}
+            </div>
+            <div class="text-[11px] font-bold text-[#7E5649]/70 mt-2">${p.category}</div>
+            <h3 class="font-['Fraunces'] font-bold text-base">${p.name}</h3>
+            <p class="text-xs text-[#7A5C54] mt-1">${p.desc||''}</p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-[#F3D5DF] space-y-2">
+            <select id="sel-${p.id}" class="w-full rounded-lg border border-[#F3D5DF] bg-[#FDF6F8] px-2.5 py-1.5 text-xs">
+              ${vars.map(v => `<option value="${v}">${v}</option>`).join('')}
+            </select>
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-[#7E5649]">${fmt(p.price)}</span>
+              <button ${!ok?'disabled':''} onclick="add('${p.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${ok?'bg-[#7E5649] text-white':'bg-stone-200 text-stone-500'}">${ok?'Agregar':'Agotado'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function add(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p || p.available === false) return;
+      const sel = document.getElementById('sel-' + id);
+      const variant = sel ? sel.value : 'Único';
+      const ex = cart.find(x => x.id === id && x.variant === variant);
+      if (ex) ex.qty++; else cart.push({ id: p.id, name: p.name, variant, price: p.price, qty: 1 });
+      updateCart(); toggleCart(true);
+    }
+    function updateCart() {
+      document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
+      document.getElementById('cartTotal').textContent = fmt(cart.reduce((s,i)=>s+i.price*i.qty,0));
+      document.getElementById('cartList').innerHTML = cart.map((i,idx)=>`<div class="flex justify-between items-center p-2 bg-[#FDF6F8] rounded-xl text-xs"><span><b>${i.name}</b> (${i.variant}) x${i.qty}</span><button onclick="cart.splice(${idx},1);updateCart()" class="text-rose-600 font-bold">Quitar</button></div>`).join('');
+    }
+    function toggleCart(open) { document.getElementById('cartDrawer').classList.toggle('hidden', !open); }
+    function sendWhatsApp() {
+      if (!cart.length) return;
+      const lines = cart.map((i,idx)=>`${idx+1}. ${i.name} (${i.variant}) x${i.qty} - ${fmt(i.price*i.qty)}`).join('\n');
+      const sub = fmt(cart.reduce((s,i)=>s+i.price*i.qty,0));
+      const msg = `🎀 *NUEVO PEDIDO - hairclips.atita* 🎀\n\n🛍️ *Detalle:*\n${lines}\n\n✨ *SUBTOTAL:* ${sub}\n📦 *Envío:* Falta cotizar según ciudad\n\n¡Hola! Quiero confirmar disponibilidad 💖`;
+      window.open('https://api.whatsapp.com/send/?phone=573112345614&text=' + encodeURIComponent(msg), '_blank');
+    }
+    render();
+  </script>
+</body>
+</html>
